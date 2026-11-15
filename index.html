@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elora COLLECTIONS | The Art of Thoughtful Giving</title>
+  <meta name="description" content="Luxury gift hampers, designer handbags, fine jewelry sets, and curated gifts for women in Uganda. Order effortlessly via WhatsApp (0706808631) with swift delivery.">
+  
+  <!-- Favicon / Browser Tab Logo (Using user uploaded ribbon logo) -->
+  <link rel="icon" type="image/jpeg" href="assets/tab-logo.jpg">
+  <link rel="shortcut icon" href="assets/tab-logo.jpg">
+  <link rel="apple-touch-icon" href="assets/tab-logo.jpg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons for crisp UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="splash-active">
+
+  <!-- ==============================================
+       1. ANIMATED LOGO SPLASH / PRELOADER SCREEN
+       ============================================== -->
+  <div id="splashScreen" class="splash-screen" aria-label="Loading Elora Collections">
+    <div class="splash-backdrop">
+      <div class="splash-glow glow-1"></div>
+      <div class="splash-glow glow-2"></div>
+      <div class="sparkle s1"><i class="fa-solid fa-sparkles"></i></div>
+      <div class="sparkle s2"><i class="fa-solid fa-sparkles"></i></div>
+      <div class="sparkle s3"><i class="fa-solid fa-sparkles"></i></div>
+      <div class="sparkle s4"><i class="fa-solid fa-sparkles"></i></div>
+    </div>
+
+    <div class="splash-content">
+      <div class="logo-ring-wrapper">
+        <svg class="golden-ring" viewBox="0 0 200 200">
+          <circle class="ring-track" cx="100" cy="100" r="90"></circle>
+          <circle class="ring-stroke" cx="100" cy="100" r="90"></circle>
+        </svg>
+        <div class="logo-image-box">
+          <img src="assets/logo.png" alt="Elora Collections Animated Logo" class="splash-logo">
+          <div class="shimmer-sweep"></div>
+        </div>
+      </div>
+
+      <div class="splash-text">
+        <h1 class="splash-title">Elora COLLECTIONS</h1>
+        <p class="splash-tagline">THE ART OF THOUGHTFUL GIVING</p>
+        <div class="splash-loading-bar">
+          <div class="loading-progress"></div>
+        </div>
+      </div>
+
+      <button id="skipSplashBtn" class="skip-btn" title="Skip intro">Skip Intro &rarr;</button>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       2. TOP ANNOUNCEMENT BAR (Clean Single Line)
+       ============================================== -->
+  <div class="announcement-bar">
+    <div class="announcement-inner">
+      <span class="announcement-item"><i class="fa-solid fa-crown gold-icon"></i> <strong>Elora Collections</strong> &mdash; The Art of Thoughtful Giving</span>
+      <span class="announcement-separator">&bull;</span>
+      <span class="announcement-item"><i class="fa-brands fa-whatsapp text-whatsapp"></i> WhatsApp Order: <strong>0706808631</strong></span>
+      <span class="announcement-separator">&bull;</span>
+      <span class="announcement-item"><i class="fa-solid fa-gift"></i> Luxury Gift Hampers &amp; Custom Cards</span>
+      <span class="announcement-separator">&bull;</span>
+      <span class="announcement-item"><i class="fa-solid fa-truck-fast"></i> Swift &amp; Discreet Delivery</span>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       3. REFINED STICKY NAVIGATION BAR
+       ============================================== -->
+  <header class="sticky-header" id="mainHeader">
+    <div class="nav-container">
+      
+      <!-- Brand Logo on Left -->
+      <a href="#home" class="nav-brand" onclick="app.exitSearch()">
+        <img src="assets/logo.png" alt="Elora Collections" class="brand-logo-img">
+      </a>
+
+      <!-- Clean Desktop Navigation Links in Center -->
+      <nav class="nav-menu" id="navMenu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="#home" class="nav-link active" onclick="app.exitSearch()">Home</a></li>
+          <li class="nav-item"><a href="#featured-products" class="nav-link" onclick="app.exitSearch(); app.filterCategory('all');">Shop All</a></li>
+          <li class="nav-item"><a href="#featured-products" class="nav-link" onclick="app.exitSearch(); app.filterCategory('hampers');">Gift Hampers</a></li>
+          <li class="nav-item"><a href="#featured-products" class="nav-link" onclick="app.exitSearch(); app.filterCategory('bags');">Bags &amp; Accessories</a></li>
+          <li class="nav-item"><a href="#featured-products" class="nav-link" onclick="app.exitSearch(); app.filterCategory('jewelry');">Jewelry</a></li>
+        </ul>
+      </nav>
+
+      <!-- Right Action Controls (WhatsApp, Search, Cart) -->
+      <div class="nav-actions">
+        <!-- Live Search Trigger -->
+        <button class="action-icon-btn" id="searchToggleBtn" title="Search products by name..." aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <!-- Direct WhatsApp Order Button with phone number 0706808631 -->
+        <a href="https://wa.me/256706808631?text=Hello%20Elora%20Collections!%20I%20would%20like%20to%20place%20an%20order." target="_blank" rel="noopener" class="whatsapp-nav-btn" id="navWhatsappBtn" title="Chat on WhatsApp: 0706808631">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span class="btn-text">Order via WhatsApp</span>
+        </a>
+
+        <!-- Shopping Cart Trigger with Counter Badge -->
+        <button class="cart-btn" id="cartToggleBtn" aria-label="Open Shopping Bag">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="cart-badge" id="cartCountBadge">0</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Live Search Overlay Bar -->
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search by name: e.g. bag, water bottle, clover jewelry, hamper...">
+        <button id="searchClearBtn" class="search-clear" title="Clear Search"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ==============================================
+       4. HERO BANNER WITH MOVING IMAGES
+       (Hidden during active search!)
+       ============================================== -->
+  <section class="hero-section collapsible-section" id="home">
+    <div class="hero-carousel" id="heroCarousel">
+      
+      <!-- Slide 1: Brand & Hampers -->
+      <div class="hero-slide active" style="--bg-url: url('assets/hero-banner.jpg')">
+        <div class="hero-overlay"></div>
+        <div class="hero-container">
+          <div class="hero-content">
+            <span class="hero-subtitle"><i class="fa-solid fa-sparkles gold-icon"></i> Curated with Love &amp; Elegance</span>
+            <h2 class="hero-title">The Art of <span class="gradient-text">Thoughtful Giving</span></h2>
+            <p class="hero-desc">Indulge in bespoke gift hampers, designer handbags, and radiant fine jewelry. Thoughtfully crafted to make every woman feel cherished and unforgettable.</p>
+            <div class="hero-cta-group">
+              <a href="#featured-products" class="btn btn-primary"><i class="fa-solid fa-gift"></i> Explore Hampers</a>
+              <a href="https://wa.me/256706808631?text=Hello%20Elora%20Collections!%20I%20would%20like%20to%20order%20a%20custom%20gift%20hamper." target="_blank" rel="noopener" class="btn btn-whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp Order (0706808631)</a>
+            </div>
+            <div class="hero-features">
+              <div class="feature-item"><i class="fa-solid fa-ribbon gold-icon"></i> Luxury Satin Ribbons</div>
+              <div class="feature-item"><i class="fa-solid fa-envelope-open-text gold-icon"></i> Handwritten Note Included</div>
+              <div class="feature-item"><i class="fa-brands fa-whatsapp text-whatsapp"></i> Instant WhatsApp Ordering</div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-card-floating">
+              <img src="assets/product-bag.jpg" alt="Elora Signature Handbag" class="floating-img floating-1">
+              <div class="floating-badge badge-top">
+                <i class="fa-solid fa-star gold-icon"></i> Most Loved
+              </div>
+            </div>
+            <div class="hero-card-floating-secondary">
+              <img src="assets/product-jewelry.jpg" alt="Alhambra Clover Jewelry" class="floating-img floating-2">
+              <div class="floating-badge badge-bottom">
+                <i class="fa-solid fa-gem gold-icon"></i> 18K Gold Plated
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Designer Handbag & Scarf -->
+      <div class="hero-slide" style="--bg-url: url('assets/product-bag.jpg')">
+        <div class="hero-overlay dark"></div>
+        <div class="hero-container">
+          <div class="hero-content">
+            <span class="hero-subtitle"><i class="fa-solid fa-crown gold-icon"></i> The Noir Silk Collection</span>
+            <h2 class="hero-title">Timeless Bags with <span class="gradient-text">Silk Accents</span></h2>
+            <p class="hero-desc">Crafted in structured vegan leather with gold hardware and wrapped with an exquisite nautical silk twilly scarf. Designed for modern luxury.</p>
+            <div class="hero-cta-group">
+              <button class="btn btn-primary" onclick="app.quickOrderWhatsApp('Elora Noir Top-Handle Handbag', 180000)"><i class="fa-brands fa-whatsapp"></i> Order on WhatsApp (UGX 180,000)</button>
+              <a href="#featured-products" class="btn btn-outline-light">View Details</a>
+            </div>
+          </div>
+          <div class="hero-visual single">
+            <div class="hero-main-frame">
+              <img src="assets/product-bag.jpg" alt="Noir Handbag" class="framed-product-img">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: 5-Piece Alhambra Clover Jewelry Set -->
+      <div class="hero-slide" style="--bg-url: url('assets/product-jewelry.jpg')">
+        <div class="hero-overlay dark"></div>
+        <div class="hero-container">
+          <div class="hero-content">
+            <span class="hero-subtitle"><i class="fa-solid fa-sparkles gold-icon"></i> Pure Opulence</span>
+            <h2 class="hero-title">Royal Black Onyx &amp; <span class="gradient-text">Gold Clover Set</span></h2>
+            <p class="hero-desc">5-Piece matching collection: Necklace, Bangle Cuff, Link Bracelet, Drop Ring, and Stud Earrings with brilliant golden sparkle.</p>
+            <div class="hero-cta-group">
+              <button class="btn btn-primary" onclick="app.quickOrderWhatsApp('Royal 5-Piece Alhambra Clover Jewelry Set', 195000)"><i class="fa-brands fa-whatsapp"></i> Order on WhatsApp (UGX 195,000)</button>
+              <a href="#featured-products" class="btn btn-outline-light">See Collection</a>
+            </div>
+          </div>
+          <div class="hero-visual single">
+            <div class="hero-main-frame">
+              <img src="assets/product-jewelry.jpg" alt="Jewelry Set" class="framed-product-img">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Elegant bottom pagination dots -->
+    <div class="carousel-dots" id="carouselDots">
+      <button class="dot active" data-slide="0" aria-label="Slide 1"></button>
+      <button class="dot" data-slide="1" aria-label="Slide 2"></button>
+      <button class="dot" data-slide="2" aria-label="Slide 3"></button>
+    </div>
+  </section>
+
+
+  <!-- ==============================================
+       5. MOVING LUXURY TICKER STRIP
+       (Hidden during active search!)
+       ============================================== -->
+  <div class="moving-ticker-section collapsible-section">
+    <div class="ticker-track">
+      <div class="ticker-item"><img src="assets/logo.png" class="ticker-mini-logo" alt=""> <span>THE ART OF THOUGHTFUL GIVING</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-sparkles gold-icon"></i> <span>BESPOKE GIFT HAMPERS</span></div>
+      <div class="ticker-item"><i class="fa-brands fa-whatsapp text-whatsapp"></i> <span>WHATSAPP ORDERS: 0706808631</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-gem gold-icon"></i> <span>18K GOLD-PLATED JEWELRY</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-bag-shopping"></i> <span>STRUCTURED NOIR BAGS</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-truck-fast"></i> <span>SWIFT DELIVERY ACROSS UGANDA</span></div>
+      <div class="ticker-item"><img src="assets/logo.png" class="ticker-mini-logo" alt=""> <span>THE ART OF THOUGHTFUL GIVING</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-sparkles gold-icon"></i> <span>BESPOKE GIFT HAMPERS</span></div>
+      <div class="ticker-item"><i class="fa-brands fa-whatsapp text-whatsapp"></i> <span>WHATSAPP ORDERS: 0706808631</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-gem gold-icon"></i> <span>18K GOLD-PLATED JEWELRY</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-bag-shopping"></i> <span>STRUCTURED NOIR BAGS</span></div>
+      <div class="ticker-item"><i class="fa-solid fa-truck-fast"></i> <span>SWIFT DELIVERY ACROSS UGANDA</span></div>
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       6. MAIN SHOPPING CATALOG / SEARCH RESULTS
+       ============================================== -->
+  <section class="products-section" id="featured-products">
+    <div class="section-container">
+      
+      <!-- Normal Section Header -->
+      <div class="section-header text-center" id="catalogHeader">
+        <span class="section-eyebrow"><i class="fa-solid fa-gem gold-icon"></i> Handcrafted &amp; Curated</span>
+        <h2 class="section-heading">Our Signature <span class="gradient-text">Collection</span></h2>
+        <div class="heading-gold-divider">
+          <span class="line"></span>
+          <i class="fa-solid fa-ribbon gold-bow"></i>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtext">Click any item to view full-screen details or order directly via WhatsApp at <strong>0706808631</strong>.</p>
+      </div>
+
+      <!-- Active Search Header (Appears only when searching!) -->
+      <div class="search-results-banner" id="searchResultsBanner" style="display: none;">
+        <div class="search-banner-content">
+          <div>
+            <span class="search-banner-eyebrow"><i class="fa-solid fa-magnifying-glass gold-icon"></i> Search Results</span>
+            <h2 class="search-banner-title">Results for "<span id="searchQueryText"></span>"</h2>
+            <p class="search-banner-count" id="searchCountText">Showing matching products</p>
+          </div>
+          <button class="clear-search-btn" onclick="app.exitSearch()">
+            <i class="fa-solid fa-arrow-left"></i> Clear &amp; Return to Full Shop
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills (Hidden during search) -->
+      <div class="category-filter-bar" id="categoryFilterBar">
+        <button class="filter-btn active" data-category="all"><i class="fa-solid fa-border-all"></i> All Items</button>
+        <button class="filter-btn" data-category="hampers" id="gift-hampers-tab"><i class="fa-solid fa-gift"></i> Gift Hampers</button>
+        <button class="filter-btn" data-category="bags" id="bags-tab"><i class="fa-solid fa-bag-shopping"></i> Luxury Handbags</button>
+        <button class="filter-btn" data-category="jewelry" id="jewelry-tab"><i class="fa-solid fa-gem"></i> Fine Jewelry Sets</button>
+        <button class="filter-btn" data-category="lifestyle"><i class="fa-solid fa-bottle-water"></i> Self-Care &amp; Bottles</button>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid" id="productsGrid">
+        <!-- Products populated from JS -->
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ==============================================
+       7. WHY CHOOSE ELORA SECTION
+       (Hidden during active search!)
+       ============================================== -->
+  <section class="why-us-section collapsible-section">
+    <div class="section-container">
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon-wrap"><i class="fa-solid fa-ribbon"></i></div>
+          <h3>Artisanal Ribbon Packaging</h3>
+          <p>Every order arrives in our signature blush and gold keepsake boxes with premium double-satin bows.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon-wrap"><i class="fa-brands fa-whatsapp text-whatsapp"></i></div>
+          <h3>Direct WhatsApp Service</h3>
+          <p>No bots. Chat directly with us at <strong>0706808631</strong> to confirm orders, photos, and delivery times.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon-wrap"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <h3>Thoughtfully Handpicked</h3>
+          <p>Hypoallergenic 18K gold-plated metals, structured leather, and gift arrangements that make an unforgettable impression.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon-wrap"><i class="fa-solid fa-truck-fast"></i></div>
+          <h3>Surprise Delivery</h3>
+          <p>Want it delivered directly to her office or home as a surprise? We coordinate discreetly for you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==============================================
+       8. REVIEWS & TESTIMONIALS
+       (Hidden during active search!)
+       ============================================== -->
+  <section class="reviews-section collapsible-section">
+    <div class="section-container">
+      <div class="section-header text-center">
+        <span class="section-eyebrow"><i class="fa-solid fa-star gold-icon"></i> Customer Love</span>
+        <h2 class="section-heading">Loved By Women &amp; <span class="gradient-text">Trusted By Givers</span></h2>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-stars">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="review-quote">"I was surprised with the Royal Gift Hamper and the Noir bag with the silk scarf. I literally teared up! The ribbon packaging and presentation were pure perfection."</p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">SP</div>
+            <div>
+              <div class="reviewer-name">Sarah P.</div>
+              <div class="reviewer-sub">Kampala, Uganda</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card highlight">
+          <div class="review-stars">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="review-quote">"Ordering on WhatsApp at 0706808631 was seamless. They helped me pick the jewelry set, wrote my greeting card, and delivered on time for our anniversary."</p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">DM</div>
+            <div>
+              <div class="reviewer-name">David M.</div>
+              <div class="reviewer-sub">Entebbe, Uganda</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="review-quote">"The 18K gold clover jewelry set has that rich Alhambra look with heavy finish and shine. I wear it everyday and get endless compliments!"</p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">AN</div>
+            <div>
+              <div class="reviewer-name">Amanda N.</div>
+              <div class="reviewer-sub">Verified Buyer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==============================================
+       9. CLEAN FOOTER
+       ============================================== -->
+  <footer class="site-footer">
+    <div class="section-container">
+      <div class="footer-grid">
+        
+        <div class="footer-brand-col">
+          <img src="assets/logo.png" alt="Elora Collections" class="footer-logo">
+          <p class="footer-tagline">The Art of Thoughtful Giving.</p>
+          <p class="footer-about">
+            Curating moments of pure joy, romantic surprises, and everyday luxury for the remarkable women in your life.
+          </p>
+          <div class="footer-socials">
+            <a href="https://wa.me/256706808631" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Collections</h4>
+          <ul class="footer-links">
+            <li><a href="#featured-products" onclick="app.exitSearch(); app.filterCategory('hampers');">Curated Gift Hampers</a></li>
+            <li><a href="#featured-products" onclick="app.exitSearch(); app.filterCategory('bags');">Designer Handbags</a></li>
+            <li><a href="#featured-products" onclick="app.exitSearch(); app.filterCategory('jewelry');">Alhambra Clover Jewelry</a></li>
+            <li><a href="#featured-products" onclick="app.exitSearch(); app.filterCategory('lifestyle');">Time-Marker Bottles</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Quick Help</h4>
+          <ul class="footer-links">
+            <li><a href="https://wa.me/256706808631?text=Hello%20Elora!%20I%20would%20like%20to%20order." target="_blank" rel="noopener">WhatsApp Support (0706808631)</a></li>
+            <li><a href="#home" onclick="app.exitSearch()">Home</a></li>
+            <li><a href="#featured-products" onclick="app.exitSearch()">All Products</a></li>
+            <li><a href="javascript:void(0)" onclick="app.showReplaySplash()">Replay Animated Logo</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Instant WhatsApp Ordering</h4>
+          <p class="footer-contact-text">
+            For fast orders, custom hamper baskets, and delivery confirmation, message our team directly:
+          </p>
+          <a href="https://wa.me/256706808631" target="_blank" rel="noopener" class="footer-whatsapp-pill" id="footerWhatsappPill">
+            <i class="fa-brands fa-whatsapp"></i>
+            <div>
+              <span class="pill-label">Order on WhatsApp</span>
+              <span class="pill-num">0706808631</span>
+            </div>
+          </a>
+          <span class="online-indicator"><span class="dot"></span> Online &bull; Quick Replies</span>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Elora Collections. All rights reserved. The Art of Thoughtful Giving.</p>
+        <p class="footer-credit">Handcrafted with luxury blush, burgundy &amp; gold aesthetics.</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ==============================================
+       10. FULL-SCREEN PRODUCT DETAIL VIEW
+       (Computer view: Image on LEFT, Words on RIGHT!
+        Phone view: Clean mobile stacked layout matching Image 2!
+        Color icons removed completely as requested!)
+       ============================================== -->
+  <div class="fullscreen-product-page" id="productDetailPage">
+    
+    <!-- Top Fullscreen Header Navigation -->
+    <header class="fullscreen-top-nav">
+      <div class="fs-nav-container">
+        <button class="fs-back-btn" id="fsBackBtn" aria-label="Back to Shop">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to Shop</span>
+        </button>
+
+        <div class="fs-brand-center">
+          <span class="fs-brand-title">ÈLORA COLLECTIONS</span>
+        </div>
+
+        <div class="fs-actions-right">
+          <a href="https://wa.me/256706808631" target="_blank" rel="noopener" class="fs-wa-quick" title="Chat on WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span class="fs-wa-num">0706808631</span>
+          </a>
+          <button class="fs-bag-btn" onclick="app.openCartFromModal()" aria-label="Shopping Bag">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="fs-bag-count" id="fsBagCount">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container of Fullscreen View -->
+    <main class="fullscreen-main-body">
+      
+      <!-- Central Showcase Card (Side-by-Side on Computer View, Stacked on Mobile View) -->
+      <section class="fs-showcase-wrapper">
+        <div class="fs-product-card" id="fsProductCard">
+          
+          <!-- LEFT SIDE ON COMPUTER (IMAGE & TAGS) -->
+          <div class="fs-card-hero" id="fsHeroArea">
+            <div class="fs-hero-tags" id="fsTags">STRUCTURED &bull; SILK TWILLY &bull; GOLD LOCK</div>
+            
+            <!-- Large Artistic Watermark -->
+            <div class="fs-hero-watermark" id="fsWatermark">ELORA</div>
+            
+            <!-- Crisp High-Resolution Product Image (Click to view in Full Screen) -->
+            <div class="fs-image-box" id="fsImageBox" onclick="app.openImageLightbox()" title="Click to view image in full screen">
+              <img src="assets/product-bag.jpg" alt="Product" id="fsImg" class="fs-featured-img">
+              <div class="fs-image-zoom-hint"><i class="fa-solid fa-expand"></i> Tap image for full screen</div>
+              <div class="fs-ground-shadow"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDE ON COMPUTER (WORDS, PRICE, ACTIONS) -->
+          <div class="fs-card-sheet">
+            <div class="fs-price-row">
+              <div>
+                <span class="fs-price-label">PRICE</span>
+                <div class="fs-price" id="fsPrice">UGX 180,000</div>
+              </div>
+            </div>
+
+            <h1 class="fs-product-title" id="fsTitle">Elora Structured Noir Handbag</h1>
+            <p class="fs-product-desc" id="fsDesc">Structured luxury handbag with gold hardware and nautical silk twilly scarf handle.</p>
+
+            <!-- Action Buttons -->
+            <div class="fs-cta-actions">
+              <button class="fs-whatsapp-order-btn" id="fsWhatsAppBtn">
+                <i class="fa-brands fa-whatsapp"></i> Order via WhatsApp (0706808631)
+              </button>
+              
+              <button class="fs-add-bag-btn" id="fsAddBagBtn">
+                <i class="fa-solid fa-plus"></i> Add to Hamper Bag
+              </button>
+            </div>
+
+            <div class="fs-guarantee-note">
+              <i class="fa-solid fa-shield-halved"></i> 100% Quality Guaranteed &bull; Gift Boxed with Double-Satin Ribbon
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RECOMMENDATIONS SECTION AT THE BOTTOM OF THE FULL-SCREEN PAGE -->
+      <section class="fs-recommendations-section">
+        <div class="fs-rec-container">
+          <div class="fs-rec-header text-center">
+            <span class="fs-rec-eyebrow"><i class="fa-solid fa-gem gold-icon"></i> Curated Additions</span>
+            <h2 class="fs-rec-title">You May Also <span class="gradient-text">Adore</span></h2>
+            <div class="heading-gold-divider">
+              <span class="line"></span>
+              <i class="fa-solid fa-ribbon gold-bow"></i>
+              <span class="line"></span>
+            </div>
+            <p class="fs-rec-subtitle">Pairs wonderfully together to create an unforgettable custom gift hamper.</p>
+          </div>
+
+          <!-- Dynamic Recommendations Grid -->
+          <div class="fs-recommendations-grid" id="fsRecommendationsGrid">
+            <!-- Populated dynamically by app.js -->
+          </div>
+
+          <div class="fs-rec-bottom-actions text-center">
+            <button class="btn btn-outline" onclick="app.closePhoneModal()">
+              <i class="fa-solid fa-arrow-left"></i> Back to Main Catalog
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- ==============================================
+       11. CART / HAMPER BUILDER DRAWER
+       (Unwanted greeting card note & presentation box REMOVED!)
+       ============================================== -->
+  <div class="cart-drawer-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Bag and Hamper Builder">
+    <div class="cart-header">
+      <div class="cart-title-wrap">
+        <i class="fa-solid fa-gift gold-icon"></i>
+        <h3>Your Shopping Bag</h3>
+      </div>
+      <button class="cart-close-btn" id="cartCloseBtn">&times;</button>
+    </div>
+
+    <div class="cart-items-container" id="cartItemsList">
+      <!-- Injected by JavaScript -->
+    </div>
+
+    <!-- Clean Bag Footer (Zero clutter, just total & WhatsApp checkout!) -->
+    <div class="cart-footer" id="cartFooter">
+      <div class="cart-summary-row">
+        <span>Total:</span>
+        <span class="cart-total-amount" id="cartTotalDisplay">UGX 0</span>
+      </div>
+
+      <!-- Checkout via WhatsApp -->
+      <button class="cart-checkout-btn" id="cartCheckoutBtn">
+        <i class="fa-brands fa-whatsapp"></i> Order on WhatsApp
+      </button>
+
+      <p class="cart-disclaimer">
+        <i class="fa-solid fa-lock"></i> No payment needed online. Order details will be sent directly to our WhatsApp (0706808631) for confirmation.
+      </p>
+    </div>
+  </aside>
+
+
+  <!-- ==============================================
+       12. FLOATING QUICK WHATSAPP BUTTON (0706808631)
+       ============================================== -->
+  <a href="https://wa.me/256706808631?text=Hello%20Elora%20Collections!%20I%20would%20like%20to%20order." target="_blank" rel="noopener" class="floating-whatsapp-fab" id="floatingWhatsappFab" title="Order on WhatsApp: 0706808631">
+    <i class="fa-brands fa-whatsapp"></i>
+    <span class="fab-tooltip">Order on WhatsApp: 0706808631</span>
+  </a>
+
+
+  <!-- ==============================================
+       13. LUXURY MOBILE BOTTOM NAVIGATION BAR (Phone View)
+       Words & Icons placed cleanly at the bottom
+       ============================================== -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Bottom Navigation">
+    <button class="mob-nav-item active" data-tab="home" onclick="app.mobileNavSelect('home', this)">
+      <div class="mob-nav-icon"><i class="fa-solid fa-house"></i></div>
+      <span class="mob-nav-label">Home</span>
+    </button>
+    <button class="mob-nav-item" data-tab="all" onclick="app.mobileNavSelect('all', this)">
+      <div class="mob-nav-icon"><i class="fa-solid fa-border-all"></i></div>
+      <span class="mob-nav-label">Shop All</span>
+    </button>
+    <button class="mob-nav-item" data-tab="hampers" onclick="app.mobileNavSelect('hampers', this)">
+      <div class="mob-nav-icon"><i class="fa-solid fa-gift"></i></div>
+      <span class="mob-nav-label">Gift Hampers</span>
+    </button>
+    <button class="mob-nav-item" data-tab="bags" onclick="app.mobileNavSelect('bags', this)">
+      <div class="mob-nav-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+      <span class="mob-nav-label">Bags &amp; Acc.</span>
+    </button>
+    <button class="mob-nav-item" data-tab="jewelry" onclick="app.mobileNavSelect('jewelry', this)">
+      <div class="mob-nav-icon"><i class="fa-solid fa-gem"></i></div>
+      <span class="mob-nav-label">Jewelry</span>
+    </button>
+  </nav>
+
+
+  <!-- ==============================================
+       14. FULLSCREEN IMAGE LIGHTBOX / ZOOM VIEWER
+       (Pure, clean full-screen image view with floating close button)
+       ============================================== -->
+  <div class="image-lightbox-modal" id="imageLightboxModal" aria-label="Fullscreen Product Image" onclick="app.closeImageLightbox()">
+    <button class="lightbox-close-btn" id="lightboxCloseBtn" onclick="app.closeImageLightbox()" aria-label="Close Fullscreen Image">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    
+    <div class="lightbox-image-container" onclick="app.closeImageLightbox()">
+      <img src="" alt="Full Screen Product View" id="lightboxImg" class="lightbox-img" onclick="event.stopPropagation()">
+    </div>
+  </div>
+
+
+  <!-- ==============================================
+       15. LUXURY ADDED TO BAG TOAST NOTIFICATION
+       (Shows message without opening the bag drawer)
+       ============================================== -->
+  <div class="luxury-toast" id="luxuryToast" role="alert" aria-live="polite">
+    <div class="toast-icon-wrap">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div class="toast-content">
+      <span class="toast-heading">Added to Bag</span>
+      <span class="toast-item-title" id="toastItemName">Product Title</span>
+    </div>
+    <button class="toast-bag-btn" onclick="app.openCart()">
+      View Bag &rarr;
+    </button>
+  </div>
+
+  <!-- JavaScript application code -->
+  <script src="app.js"></script>
+</body>
+</html>
