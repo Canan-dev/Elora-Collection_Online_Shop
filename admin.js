@@ -164,15 +164,33 @@
      INITIALIZATION
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', function () {
-    // Check auth state
-    if (sessionStorage.getItem(AUTH_KEY) === 'true') {
-      showDashboard();
-    } else {
-      showLogin();
-    }
-
     bindLoginEvents();
     bindDashboardEvents();
+
+    if (window.eloraFirebase && window.eloraFirebase.isConfigured()) {
+      window.eloraFirebase.onAuthStateChanged(function (user) {
+        if (user) {
+          var userBadge = document.getElementById('topbarUserEmail');
+          if (userBadge) {
+            userBadge.innerHTML = '<i class="fa-solid fa-user-shield"></i> ' + escapeHTML(user.email || 'Admin');
+          }
+          showDashboard();
+        } else {
+          if (firebaseUnsubscribe) {
+            firebaseUnsubscribe();
+            firebaseUnsubscribe = null;
+          }
+          showLogin();
+        }
+      });
+    } else {
+      // Local fallback if Firebase is not configured
+      if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+        showDashboard();
+      } else {
+        showLogin();
+      }
+    }
   });
 
   /* ========================================================================
@@ -183,17 +201,58 @@
     document.getElementById('adminDashboard').style.display = 'none';
   }
 
+  var firebaseUnsubscribe = null;
+  var seededFirebaseOnce = false;
+
   function showDashboard() {
     document.getElementById('loginGate').style.display = 'none';
     document.getElementById('adminDashboard').style.display = 'flex';
     loadProducts();
     renderStats();
     renderProductsTable();
+    startFirebaseSync();
+  }
+
+  function startFirebaseSync() {
+    if (!window.eloraFirebase || !window.eloraFirebase.isConfigured()) {
+      showToast('Local mode: Add your Firebase config in firebase-config.js for live cloud sync.');
+      return;
+    }
+    if (firebaseUnsubscribe) return;
+
+    firebaseUnsubscribe = window.eloraFirebase.subscribeProducts(
+      function (cloudProducts, isEmpty) {
+        if (isEmpty && !seededFirebaseOnce) {
+          seededFirebaseOnce = true;
+          window.eloraFirebase.seedDefaultProducts(products).then(function () {
+            showToast('Cloud catalog initialized with boutique items!');
+          }).catch(function (err) {
+            showToast('Firebase error: ' + err.message);
+          });
+          return;
+        }
+
+        products = cloudProducts;
+        saveProducts();
+        renderStats();
+        var searchInput = document.getElementById('productSearchInput');
+        renderProductsTable(searchInput ? searchInput.value : '');
+      },
+      function (err) {
+        showToast('Firebase sync error: ' + (err && err.message ? err.message : 'Check Firestore rules'));
+      }
+    );
   }
 
   function logout() {
     sessionStorage.removeItem(AUTH_KEY);
-    showLogin();
+    if (window.eloraFirebase && window.eloraFirebase.isConfigured()) {
+      window.eloraFirebase.signOut().then(function () {
+        showToast('Signed out.');
+      });
+    } else {
+      showLogin();
+    }
     var passInput = document.getElementById('loginPassword');
     if (passInput) passInput.value = '';
     document.getElementById('loginError').style.display = 'none';
@@ -205,14 +264,46 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var emailInput = document.getElementById('loginEmail');
+      var email = emailInput ? emailInput.value.trim() : '';
       var password = document.getElementById('loginPassword').value;
-      if (password === ADMIN_PASSWORD) {
-        sessionStorage.setItem(AUTH_KEY, 'true');
-        document.getElementById('loginError').style.display = 'none';
-        showDashboard();
+      var errBox = document.getElementById('loginError');
+      var errText = document.getElementById('loginErrorText');
+      var submitBtn = document.getElementById('loginSubmitBtn');
+
+      if (window.eloraFirebase && window.eloraFirebase.isConfigured()) {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing In...';
+        }
+        errBox.style.display = 'none';
+
+        window.eloraFirebase.signIn(email, password).then(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+          }
+        }).catch(function (err) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+          }
+          if (errText) {
+            errText.textContent = (err && err.message) ? err.message : 'Invalid email or password.';
+          }
+          errBox.style.display = 'flex';
+          document.getElementById('loginPassword').focus();
+        });
       } else {
-        document.getElementById('loginError').style.display = 'flex';
-        document.getElementById('loginPassword').focus();
+        if (password === ADMIN_PASSWORD) {
+          sessionStorage.setItem(AUTH_KEY, 'true');
+          errBox.style.display = 'none';
+          showDashboard();
+        } else {
+          if (errText) errText.textContent = 'Incorrect password. Please try again.';
+          errBox.style.display = 'flex';
+          document.getElementById('loginPassword').focus();
+        }
       }
     });
 
@@ -248,7 +339,11 @@
   }
 
   function saveProducts() {
-    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+    try {
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+    } catch (e) {
+      // Ignore localStorage quota errors
+    }
   }
 
   /* ========================================================================
@@ -450,12 +545,15 @@
     editingProductId = productId || null;
     var overlay = document.getElementById('productFormOverlay');
     var titleEl = document.getElementById('formTitle');
+    var closeBtn = document.getElementById('formCloseBtn');
     var idInput = document.getElementById('formProductId');
 
+    switchSection('products');
     resetForm();
 
     if (editingProductId) {
       titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Product';
+      if (closeBtn) closeBtn.style.display = 'inline-flex';
       var p = products.find(function (x) { return x.id === editingProductId; });
       if (p) {
         if (idInput) idInput.value = p.id;
@@ -467,23 +565,30 @@
         document.getElementById('formImage').value = p.image || '';
         document.getElementById('formDescription').value = p.description || '';
 
-        // Show image preview
         if (p.image) {
           showImagePreview(p.image);
         }
       }
     } else {
       titleEl.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add New Product';
+      if (closeBtn) closeBtn.style.display = 'none';
       if (idInput) idInput.value = '';
     }
 
     updateLivePreview();
-    overlay.style.display = 'flex';
+    if (overlay) {
+      overlay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    var titleInput = document.getElementById('formTitle_input');
+    if (titleInput) titleInput.focus();
   }
 
   function closeProductForm() {
-    document.getElementById('productFormOverlay').style.display = 'none';
     editingProductId = null;
+    var titleEl = document.getElementById('formTitle');
+    var closeBtn = document.getElementById('formCloseBtn');
+    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add New Product';
+    if (closeBtn) closeBtn.style.display = 'none';
     resetForm();
   }
 
@@ -537,7 +642,8 @@
       watermark: '',
       tags: '',
       description: description || subtitle,
-      keywords: (title + ' ' + subtitle + ' ' + category).toLowerCase()
+      keywords: (title + ' ' + subtitle + ' ' + category).toLowerCase(),
+      createdAt: Date.now()
     };
 
     if (editingProductId) {
@@ -546,36 +652,82 @@
       if (idx !== -1) {
         productData.rating = products[idx].rating || 5.0;
         productData.reviews = products[idx].reviews || 24;
+        productData.createdAt = products[idx].createdAt || Date.now();
         products[idx] = productData;
       }
-      showToast('Product updated successfully!');
     } else {
       // Add new to top of catalog
       products.unshift(productData);
-      showToast('Product added successfully!');
     }
 
     saveProducts();
     renderStats();
     renderProductsTable();
     closeProductForm();
+
+    if (window.eloraFirebase && window.eloraFirebase.isConfigured()) {
+      window.eloraFirebase.saveProduct(productData).then(function () {
+        showToast(editingProductId ? 'Product updated live!' : 'Product published live to all visitors!');
+      }).catch(function (err) {
+        showToast('Failed to save to Firebase: ' + err.message);
+      });
+    } else {
+      showToast(editingProductId ? 'Product updated locally!' : 'Product added locally!');
+    }
   }
 
   /* ========================================================================
-     IMAGE UPLOAD
+     IMAGE UPLOAD (Cloudinary wioix72z + compressed fallback)
      ======================================================================== */
+  function compressAndUseLocalImage(file) {
+    var reader = new FileReader();
+    reader.onload = function (event) {
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 900;
+        var width = img.width;
+        var height = img.height;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        var compressedUrl = canvas.toDataURL('image/jpeg', 0.78);
+        document.getElementById('formImage').value = compressedUrl;
+        showImagePreview(compressedUrl);
+        updateLivePreview();
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function handleImageUpload(e) {
     var file = e.target.files[0];
     if (!file) return;
 
-    var reader = new FileReader();
-    reader.onload = function (event) {
-      var dataUrl = event.target.result;
-      document.getElementById('formImage').value = dataUrl;
-      showImagePreview(dataUrl);
-      updateLivePreview();
-    };
-    reader.readAsDataURL(file);
+    if (window.eloraFirebase && typeof window.eloraFirebase.uploadImageToCloudinary === 'function') {
+      showToast('Uploading photo to Cloudinary...');
+      window.eloraFirebase.uploadImageToCloudinary(file).then(function (secureUrl) {
+        document.getElementById('formImage').value = secureUrl;
+        showImagePreview(secureUrl);
+        updateLivePreview();
+        showToast('Photo uploaded to Cloudinary!');
+      }).catch(function () {
+        compressAndUseLocalImage(file);
+      });
+    } else {
+      compressAndUseLocalImage(file);
+    }
   }
 
   function showImagePreview(src) {
@@ -609,12 +761,22 @@
 
   function confirmDelete() {
     if (!deletingProductId) return;
-    products = products.filter(function (p) { return p.id !== deletingProductId; });
+    var targetId = deletingProductId;
+    products = products.filter(function (p) { return p.id !== targetId; });
     saveProducts();
     renderStats();
     renderProductsTable();
     closeDeleteModal();
-    showToast('Product deleted successfully.');
+
+    if (window.eloraFirebase && window.eloraFirebase.isConfigured()) {
+      window.eloraFirebase.deleteProduct(targetId).then(function () {
+        showToast('Product deleted from live store.');
+      }).catch(function (err) {
+        showToast('Failed to delete from Firebase: ' + err.message);
+      });
+    } else {
+      showToast('Product deleted locally.');
+    }
   }
 
   /* ========================================================================
@@ -768,20 +930,17 @@
     document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
     document.getElementById('deleteConfirmBtn').addEventListener('click', confirmDelete);
 
-    // Close modals on overlay click
-    document.getElementById('productFormOverlay').addEventListener('click', function (e) {
-      if (e.target === this) closeProductForm();
-    });
+    // Close delete modal on overlay click
     document.getElementById('deleteModal').addEventListener('click', function (e) {
       if (e.target === this) closeDeleteModal();
     });
 
-    // Keyboard shortcut: Escape to close modals
+    // Keyboard shortcut: Escape to close delete modal or cancel editing
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (document.getElementById('deleteModal').style.display !== 'none') {
           closeDeleteModal();
-        } else if (document.getElementById('productFormOverlay').style.display !== 'none') {
+        } else if (editingProductId) {
           closeProductForm();
         }
       }

@@ -23,6 +23,8 @@ const app = {
 
   // Active product being viewed in Full Screen
   activeModalProduct: null,
+  activeCategory: 'all',
+  activeSearchQuery: '',
 
   // Products Database (All in UGX with rich search keywords)
   products: [
@@ -196,7 +198,38 @@ const app = {
     this.setupCart();
     this.setupMobileMenu();
     this.setupStorageSync();
+    this.setupFirebaseSync();
     console.log('Elora Collections Luxury Engine Initialized.');
+  },
+
+  setupFirebaseSync() {
+    if (!window.eloraFirebase || !window.eloraFirebase.isConfigured()) return;
+
+    let seededOnce = false;
+    window.eloraFirebase.subscribeProducts((cloudProducts, isEmpty) => {
+      if (isEmpty && !seededOnce) {
+        seededOnce = true;
+        window.eloraFirebase.seedDefaultProducts(this.products).catch((err) => {
+          console.warn('Could not seed default products to Firebase:', err);
+        });
+        return;
+      }
+
+      if (Array.isArray(cloudProducts) && cloudProducts.length > 0) {
+        this.products = cloudProducts;
+        try {
+          localStorage.setItem('elora_admin_products', JSON.stringify(cloudProducts));
+        } catch (e) {
+          // Ignore localStorage quota errors when caching large catalogs
+        }
+
+        if (this.activeSearchQuery) {
+          this.performSearch(this.activeSearchQuery);
+        } else {
+          this.renderProducts(this.activeCategory || 'all');
+        }
+      }
+    });
   },
 
   setupStorageSync() {
@@ -320,10 +353,12 @@ const app = {
      5. RENDER COMPACT PRODUCT CARDS
      ------------------------------------------------------------------------ */
   renderProducts(filter = 'all', searchQuery = '') {
+    this.activeCategory = filter || 'all';
     if (searchQuery && searchQuery.trim().length > 0) {
       this.performSearch(searchQuery);
       return;
     }
+    this.activeSearchQuery = '';
 
     // Normal non-searching mode: remove search state and show category filtered list
     document.body.classList.remove('is-searching');
@@ -402,8 +437,8 @@ const app = {
               </div>
 
               <div class="product-btn-group">
-                <button class="product-whatsapp-btn" onclick="app.orderWhatsAppSingle('${item.id}')" title="Order via WhatsApp: 0706808631">
-                  <i class="fa-brands fa-whatsapp"></i> Order
+                <button class="product-whatsapp-btn" onclick="app.orderWhatsAppSingle('${item.id}')" title="Order on WhatsApp: 0706808631">
+                  <i class="fa-brands fa-whatsapp"></i> Order on WhatsApp
                 </button>
                 <button class="add-bag-icon-btn" onclick="app.addToCart('${item.id}')" title="Add to Bag" aria-label="Add to Bag">
                   <i class="fa-solid fa-plus"></i>
@@ -514,6 +549,7 @@ const app = {
       this.exitSearch();
       return;
     }
+    this.activeSearchQuery = rawQuery;
 
     const q = rawQuery.toLowerCase();
     const searchTokens = q.split(/\s+/).filter(Boolean);
@@ -557,6 +593,7 @@ const app = {
   },
 
   exitSearch() {
+    this.activeSearchQuery = '';
     // Remove search isolation mode
     document.body.classList.remove('is-searching');
 
@@ -768,8 +805,8 @@ const app = {
     const item = this.products.find(p => p.id === productId);
     if (!item) return;
 
-    const priceText = this.formatPrice(item.priceUGX);
-    const message = `Hello Elora Collections! ✨\n\nI would love to order the following item:\n\n📦 *${item.title}*\n🏷️ Category: ${item.category.toUpperCase()}\n💰 Price: *${priceText}*\n\n🎁 Please confirm my order and let me know the delivery details! Thank you.`;
+    const formattedPrice = Number(item.priceUGX || 0).toLocaleString('en-US');
+    const message = `Hello Elora Collections, I would like to order ${item.title} for UGX ${formattedPrice}.`;
     window.open(this.generateWhatsAppUrl(message), '_blank');
   },
 
