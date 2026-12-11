@@ -55,6 +55,12 @@ html {
   overflow-x: clip;
 }
 
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
 body {
   font-family: var(--font-sans);
   background: var(--content-bg);
@@ -417,13 +423,20 @@ img { max-width: 100%; display: block; }
   background: none;
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
-  width: 36px;
+  width: auto;
   height: 36px;
+  padding: 0 12px;
   border-radius: 8px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all var(--transition-fast);
 }
 .btn-logout-sm:hover {
@@ -501,7 +514,7 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--border-color);
   border-radius: 10px;
   font-family: var(--font-sans);
-  font-size: 0.88rem;
+  font-size: 16px;
   background: #fff;
   color: var(--text-primary);
   transition: all var(--transition-fast);
@@ -1529,7 +1542,7 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--border-color);
   border-radius: 10px;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 16px;
   color: var(--text-primary);
   background: var(--card-bg);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -1742,7 +1755,7 @@ img { max-width: 100%; display: block; }
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
@@ -1751,10 +1764,14 @@ img { max-width: 100%; display: block; }
   }
 
   .btn-visit-store {
-    padding: 6px 10px !important;
+    padding: 0 10px !important;
+    min-width: 34px;
+    height: 34px;
+    justify-content: center;
     font-size: 0.78rem;
     gap: 4px;
     border-radius: 8px;
+    flex-shrink: 0;
   }
 
   .btn-visit-store .store-btn-text {
@@ -1762,9 +1779,14 @@ img { max-width: 100%; display: block; }
   }
 
   .btn-logout-sm {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 0.82rem;
+    width: auto !important;
+    height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
     border-radius: 8px;
   }
 
@@ -1800,7 +1822,7 @@ img { max-width: 100%; display: block; }
     width: 100%;
     height: 42px;
     box-sizing: border-box;
-    font-size: 0.88rem;
+    font-size: 16px;
   }
 
   .admin-btn-group {

@@ -142,6 +142,12 @@ ul {
   list-style: none;
 }
 
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
 .section-container {
   max-width: var(--container-max);
   margin: 0 auto;
@@ -671,7 +677,7 @@ body:has(#splashScreen:not(.hidden)) .floating-whatsapp-fab {
 .search-box input {
   width: 100%;
   padding: 11px 48px 11px 44px;
-  font-size: 0.95rem;
+  font-size: 16px;
   font-family: inherit;
   border: 1.5px solid var(--border-gold);
   border-radius: var(--radius-full);
